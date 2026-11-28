@@ -38,6 +38,7 @@ The models are trained and tested on the public BPI Challenge 2020 travel expens
 - **The ranking of the architectures changed.** With the corrected read-out the three classifiers are within half a percentage point of one another, and the Transformer is ahead in every run. The lead of the GRU in v1.0 came from the read-out position.
 - **Simple amount rules.** Two rules on the amount fields, without any learning, find the injected financial anomalies better than the autoencoder (`15_baselines_and_checks.py`).
 - **Latency of model combinations.** The reported detection scores average three training runs. This costs three forward passes, which can exceed 10 ms (`16_ensemble_latency.py`, `18_last_real_evaluation.py`).
+- **Final figures.** `results/last_real/figures/` holds the eight result figures of the thesis (Figures 4 to 11) with the same file names as in the thesis. `generate_plots_final.py` draws six of them (Figures 4, 5, 7, 8, 10 and 11) in their final style from the same result files. Older figure versions were removed from the repository.
 
 ## Installation
 
@@ -74,10 +75,11 @@ python 02_preprocessing.py                         # build the 14 event features
 python 03_sequences.py                             # prefixes and case-level split
 python 06_anomaly_injection.py                     # inject anomalies into the test cases
 python 18_last_real_evaluation.py                  # all results of the thesis classifiers
-python generate_plots_v2.py --readout last_real    # all result figures of the thesis
+python generate_plots_v2.py --readout last_real    # result figures, Figures 6 and 9 of the thesis
+python generate_plots_final.py                     # Figures 4, 5, 7, 8, 10 and 11 of the thesis
 ```
 
-The results land in `results/last_real/` and the figures in `results/last_real/figures/`.
+The results land in `results/last_real/` and the figures in `results/last_real/figures/`. `generate_plots_v2.py` also draws the other six figures in an earlier style, with `_v2` in the file name.
 
 To run everything from scratch, including training:
 
@@ -92,6 +94,7 @@ python 12_export_raw_scores.py         # per-run scores, including the autoencod
 python 17_padding_robustness.py        # thesis classifiers (read-out at the last real event), several hours on CPU
 python 18_last_real_evaluation.py
 python generate_plots_v2.py --readout last_real
+python generate_plots_final.py
 ```
 
 The first configuration and the additional checks:
@@ -104,7 +107,7 @@ python 14_robustness_checks.py
 python 15_baselines_and_checks.py      # macro-F1 conventions, single runs, simple amount baselines
 python 16_ensemble_latency.py          # latency of model combinations (first configuration)
 python 19_amount_range_check.py        # how unusual the injected amounts are
-python generate_plots_v2.py            # figures of the first configuration
+python generate_plots_v2.py            # figures of the first configuration, written to results/figures_v2/
 ```
 
 Training overwrites the included weights in `results/models/` and `results/models_last_real/`.
@@ -238,6 +241,7 @@ The autoencoder alone needs 5.35 (5.29) ms, and three runs of it need 15.62 (16.
 ├── 18_last_real_evaluation.py      all results of the thesis classifiers
 ├── 19_amount_range_check.py        how unusual the injected amounts are
 ├── generate_plots_v2.py            all result figures (--readout last_real for the thesis)
+├── generate_plots_final.py         final style of Figures 4, 5, 7, 8, 10 and 11 of the thesis
 ├── 07_scoring.py                   ┐
 ├── 09_baseline.py                  │ first, case-level evaluation,
 ├── 11_per_type_auc.py              │ kept for reference
@@ -247,11 +251,10 @@ The autoencoder alone needs 5.35 (5.29) ms, and three runs of it need 15.62 (16.
 ├── LICENSE
 └── results/
     ├── models_last_real/           thesis classifiers, 3 runs × 3 models, with training histories
-    ├── last_real/                  all results of the thesis classifiers, figures/ inside
+    ├── last_real/                  all results of the thesis classifiers, figures/ holds Figures 4 to 11 of the thesis
     ├── models/                     first configuration, 3 runs × 4 models (incl. the autoencoder)
     ├── metrics/                    results of the first configuration and of the checks
-    ├── figures_v2/                 figures of the first configuration
-    ├── figures/                    first-version figures, raw_scores.npz, score_cache.npz
+    ├── figures/                    raw_scores.npz (per-run scores incl. the autoencoder, read by 13 to 15 and 18) and score_cache.npz (read by 11)
     └── *.joblib                    fitted encoders, scaler and feature list
 ```
 
